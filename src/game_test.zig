@@ -1,0 +1,82 @@
+//! Tests for bespoke_jam: the script compiles, and its simulation does what the story needs.
+//! `zig build test` runs these from the project root. Add a test for each puzzle you write.
+const std = @import("std");
+const bespoke = @import("bespoke");
+const testing = std.testing;
+
+const SCRIPT_PATH = "scripts/main.bespoke";
+
+/// A compiled script with its world, ready to tick headless.
+const Game = struct {
+    source: []u8,
+    world: bespoke.World,
+    spatial: bespoke.SpatialSystem,
+    compiled: bespoke.CompiledProgram,
+    vm: bespoke.VM,
+
+    fn init(self: *Game) !void {
+        self.source = try std.Io.Dir.cwd().readFileAlloc(testing.io, SCRIPT_PATH, testing.allocator, .limited(1 << 20));
+        self.world = try bespoke.World.init(testing.allocator, bespoke.world.DEFAULT_ARENA_SIZE);
+        self.spatial = bespoke.SpatialSystem.init(testing.allocator);
+        var files = bespoke.runner.ScriptFiles.for_root(testing.io, ".");
+        self.compiled = try bespoke.compiler.compile_source_with(testing.allocator, &self.world, &self.spatial, self.source, files.source());
+        self.vm = try bespoke.host.init_vm(testing.allocator, &self.world, &self.spatial, &self.compiled);
+        try bespoke.host.initialize_subsystems(&self.world, &self.compiled);
+        try bespoke.host.run_initial_statements(&self.world, &self.vm, &self.compiled);
+        try bespoke.host.place_cast(&self.spatial, &self.compiled);
+    }
+
+    fn deinit(self: *Game) void {
+        self.vm.deinit();
+        self.compiled.deinit();
+        self.spatial.deinit();
+        self.world.deinit();
+        testing.allocator.free(self.source);
+    }
+
+    /// Starts an actor's routine, placing the actor first if no scene lists it.
+    fn start(self: *Game, routine: []const u8, actor_name: []const u8) !void {
+        _ = try bespoke.host.start_routine(&self.world, &self.spatial, &self.vm, &self.compiled, routine, actor_name, 10);
+    }
+
+    fn run(self: *Game, ticks: usize) !void {
+        for (0..ticks) |_| _ = try bespoke.host.tick(&self.vm, &self.compiled);
+    }
+
+    fn holds(self: *const Game, relation: []const u8, subject: []const u8, object: ?[]const u8) bool {
+        const rel = self.world.lookup_relation(relation) orelse return false;
+        const subj = self.world.lookup_entity(subject) orelse return false;
+        const obj: ?u32 = if (object) |o| (self.world.lookup_entity(o) orelse return false).to_int() else null;
+        return self.world.find_first(subj, rel, obj) != null;
+    }
+
+    fn score(self: *const Game) []const u8 {
+        const id = bespoke.display.current_score_entity(&self.world, self.vm.current_scene) orelse return "";
+        return self.world.get_entity_name(id) orelse "";
+    }
+};
+
+test "the script compiles" {
+    const source = try std.Io.Dir.cwd().readFileAlloc(testing.io, SCRIPT_PATH, testing.allocator, .limited(1 << 20));
+    defer testing.allocator.free(source);
+    var files = bespoke.runner.ScriptFiles.for_root(testing.io, ".");
+    try testing.expect(bespoke.compiler.check_source_with(testing.allocator, source, files.source()).is_valid);
+}
+
+test "the keeper intercepts the hero at the gallery, and the lit lamp brings the storm" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try testing.expectEqualStrings("Tide", game.score());
+
+    try game.start("Explore", "Hero");
+    try game.start("Tend", "Keeper");
+    try game.run(40);
+    try testing.expect(game.holds("Investigated", "Hero", "Gallery"));
+    try testing.expect(game.holds("Warned", "Hero", null));
+    try testing.expectEqualStrings("Storm", game.score());
+
+    // The lamp's light lasts 30 ticks; then the scene's own music returns.
+    try game.run(40);
+    try testing.expectEqualStrings("Tide", game.score());
+}
