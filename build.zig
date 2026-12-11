@@ -57,6 +57,9 @@ pub fn build(b: *std.Build) void {
     tests.root_module.linkSystemLibrary("SDL2", .{});
     const run_tests = b.addRunArtifact(tests);
     run_tests.setCwd(b.path("."));
+    // The script and art are read at run time, not declared as inputs, so a cached run would
+    // hide an edit to scripts/ or art/ (P72 friction log).
+    run_tests.has_side_effects = true;
     const test_step = b.step("test", "Compile the game script and check its simulation");
     test_step.dependOn(&run_tests.step);
 
