@@ -120,3 +120,25 @@ jobs:
         with:
           name: bespoke_jam-web
           path: game/zig-out/web/
+      # One self-contained HTML file for GitHub Pages, packed with the engine's own tool.
+      - name: Pack the page
+        working-directory: game
+        run: python3 ../bespoke-engine/tools/pack_game_page.py zig-out/web dist/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: game/dist/
+
+  # Publishes the packed page from main only.
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
