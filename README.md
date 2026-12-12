@@ -72,7 +72,7 @@ Pack the browser build into one HTML file for upload (the packer will not overwr
 remove the old file first):
 
 ```bash
-rm -f dist/index.html && python3 ../bespoke-engine-1.9.0/tools/pack_game_page.py zig-out/web dist/index.html
+rm -f dist/index.html && python3 ../bespoke-engine-1.10.0/tools/pack_game_page.py zig-out/web dist/index.html
 ```
 
 ## Requirements

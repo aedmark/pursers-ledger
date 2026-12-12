@@ -1,12 +1,17 @@
 // Smoke check for the browser build: load zig-out/web/bespoke_jam.wasm with no imports, run 40
-// ticks, click, render, and check the clock advanced, the script made facts, and the frame is
+// ticks (closing message boxes), click, render, and check the clock advanced, the script made facts, and the frame is
 // not blank. Run after `zig build web`:  node web/smoke.js   (Node.js 18 or later)
 const fs = require('fs');
 const path = require('path');
 const file = path.join(__dirname, '..', 'zig-out', 'web', 'bespoke_jam.wasm');
 const w = new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(file)), {}).exports;
 w.wasm_init(0);
-for (let k = 0; k < 40; k++) w.wasm_step_tick();
+// `speech: click` holds the clock while a message box waits, so close each one with Enter as a
+// player would; the guard stops a box that never closes from looping forever.
+for (let k = 0, guard = 0; w.wasm_get_tick() < 40 && guard < 400; guard++) {
+  if (w.wasm_message_pending()) w.wasm_on_key_down(13);
+  else { w.wasm_step_tick(); k++; }
+}
 w.wasm_on_pointer_down(320, 185);
 w.wasm_render_frame();
 const px = new Uint8Array(w.memory.buffer, w.wasm_framebuffer_ptr(), w.wasm_framebuffer_len());

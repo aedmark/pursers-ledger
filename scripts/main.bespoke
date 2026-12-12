@@ -77,6 +77,9 @@ room Bridge:
   mark Helm at 160 110
 
 player Wren
+
+# Lines open a message box and the clock waits while Wren reads (D-332).
+speech: click
 transition to scene Promenade
 
 name Wren: "Wren"

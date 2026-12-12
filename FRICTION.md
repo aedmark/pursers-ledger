@@ -1,6 +1,6 @@
 # Friction log (BeSpoke Phase 72)
 
-Authoring problems met while building this game as an outside user of BeSpoke `v1.9.0`.
+Authoring problems met while building this game as an outside user of BeSpoke `v1.9.0`, then `v1.10.0`.
 Each entry: what happened, how it was seen, and whether it is still open. These feed P72-03.
 
 | # | Date | Area | What happened | Status |
@@ -18,6 +18,8 @@ Each entry: what happened, how it was seen, and whether it is still open. These 
 | F12 | 2026-12-11 | Movement | `walk X to Room at Mark` with no walkway sets the person down in the other room on the next tick, so they vanish from wherever they stood (maintainer playtest: "people just randomly disappear from the deck"). The fix is a walk to the door, a pause, then the set-down; with walkers covering ~33 art px a tick and the page drawing a tick behind, a one-tick pause was not always seen, so it is two. A `walk X through <ExitMark>` form, or an exit that also takes non-players, would say this in one line. A host test also has no supported way to ask which room someone stands in; `src/game_test.zig` reads the internal spatial graph. | Worked around locally |
 | F13 | 2026-12-11 | Testing positions | `SpatialSystem.get_position` is in coarse units (the promenade's bow reads about 35, its door about 3), not art pixels, and a cross-room walk slides that position toward the other room's mark while the drawn person has already gone. A position-based "did they walk to the door" test passed with the bug present. | Noted |
 | F11 | 2026-12-11 | Guide | Learning `if` / `if not` from the Lamplighter proof, which orders branches so a mutating branch comes last, led to the same ordering trick here; the spec has `else:` (D-271), which removes the trap. The reference proof predates `else`. | Switched to `else` |
+| F14 | 2026-12-11 | Presentation | Every `say` line went to the scrolling log under the stage, so dialogue and the Captain's warnings were missed while the clock ran on (maintainer playtest: "dialog and important messages get lost in the bottom ticker"). A script could not send lines to the click-through box that duels use. | Fixed upstream in 1.10.0: `speech: click` (D-332); the game uses it, and the clock waits while a box is open |
+| F15 | 2026-12-11 | Starter smoke | After adding `speech: click`, the generated `web/smoke.js` failed at tick 4: it steps the clock 40 times, and the first message box holds it. Fixed here by pressing Enter while `wasm_message_pending()`; the template's smoke check could do the same. | Fixed locally; template open |
 
 ## Checked and working
 
