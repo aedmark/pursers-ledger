@@ -46,6 +46,10 @@ Check the story:
 zig build test
 ```
 
+One test plays a whole crossing and compares everything said with `golden.txt`; a mismatch writes
+`golden.actual.txt`. After an intended story change, rewrite it with `zig build test -Dupdate-golden`
+and read the diff.
+
 Build a release. `-Dbundle` compiles the script with the engine's compiler and embeds it, so
 the executable in `zig-out/bin/` runs on its own:
 

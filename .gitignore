@@ -4,3 +4,4 @@ zig-out/
 *.sav
 *.sav.bak
 dist/
+golden.actual.txt

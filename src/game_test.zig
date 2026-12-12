@@ -3,8 +3,10 @@
 const std = @import("std");
 const bespoke = @import("bespoke");
 const testing = std.testing;
+const options = @import("test_options");
 
 const SCRIPT_PATH = "scripts/main.bespoke";
+const GOLDEN_PATH = "golden.txt";
 
 /// A compiled script with its world, ready to tick headless.
 const Game = struct {
@@ -13,8 +15,11 @@ const Game = struct {
     spatial: bespoke.SpatialSystem,
     compiled: bespoke.CompiledProgram,
     vm: bespoke.VM,
+    /// Everything said since the last `clear`, one `Speaker: text` line each.
+    said: std.ArrayListUnmanaged(u8) = .empty,
 
     fn init(self: *Game) !void {
+        self.said = .empty;
         self.source = try std.Io.Dir.cwd().readFileAlloc(testing.io, SCRIPT_PATH, testing.allocator, .limited(1 << 20));
         self.world = try bespoke.World.init(testing.allocator, bespoke.world.DEFAULT_ARENA_SIZE);
         self.spatial = bespoke.SpatialSystem.init(testing.allocator);
@@ -27,6 +32,7 @@ const Game = struct {
     }
 
     fn deinit(self: *Game) void {
+        self.said.deinit(testing.allocator);
         self.vm.deinit();
         self.compiled.deinit();
         self.spatial.deinit();
@@ -56,7 +62,20 @@ const Game = struct {
     }
 
     fn run(self: *Game, ticks: usize) !void {
-        for (0..ticks) |_| _ = try bespoke.host.tick(&self.vm, &self.compiled);
+        for (0..ticks) |_| {
+            _ = try bespoke.host.tick(&self.vm, &self.compiled);
+            var lines: [32]bespoke.host.SpeechLine = undefined;
+            const n = bespoke.host.speech_lines(&self.world, &self.vm, &lines);
+            for (lines[0..n]) |line| try self.said.print(testing.allocator, "{s}: {s}\n", .{ line.speaker, line.text });
+        }
+    }
+
+    fn heard(self: *const Game, needle: []const u8) bool {
+        return std.mem.indexOf(u8, self.said.items, needle) != null;
+    }
+
+    fn clear(self: *Game) void {
+        self.said.clearRetainingCapacity();
     }
 
     fn holds(self: *const Game, relation: []const u8, subject: []const u8, object: ?[]const u8) bool {
@@ -172,4 +191,55 @@ test "the ledger counts only true entries" {
     try testing.expect(!game.holds("Correct", "Marrow", null));
     try testing.expect(game.holds("Correct", "Quint", null));
     try testing.expect(game.holds("Correct", "Lark", null));
+}
+
+test "mending the valve says one line, not the line for a sound valve as well" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try game.run(210);
+    game.clear();
+    try game.act("Uses", "Valve");
+    try game.run(2);
+    try testing.expect(game.heard("The hiss dies."));
+    try testing.expect(!game.heard("Tight as it will go."));
+    try testing.expect(!game.heard("Best leave it to Fenwick."));
+    game.clear();
+    try game.act("Uses", "Valve");
+    try game.run(2);
+    try testing.expect(game.heard("Tight as it will go."));
+}
+
+// The crossing a careful player takes: mend the valve, then sign a ledger with every entry true.
+test "the crossing says what golden.txt holds" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try game.run(210);
+    try game.act("Uses", "Valve");
+    try game.run(284);
+    try testing.expect(game.holds("Docked", "Cormorant", null));
+    // Options run Sabotage, A false name, Smuggling, Elopement.
+    try game.answer(0); // Tellwright: Sabotage
+    try game.answer(1); // Marrow: A false name
+    try game.answer(2); // Quint: Smuggling
+    try game.answer(3); // Lark: Elopement
+    try game.answer(0); // Hand over the ledger.
+    try game.run(30);
+    try testing.expect(game.holds("Signed", "Wren", null));
+
+    if (options.update_golden) {
+        try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = GOLDEN_PATH, .data = game.said.items });
+        return;
+    }
+    const want = std.Io.Dir.cwd().readFileAlloc(testing.io, GOLDEN_PATH, testing.allocator, .limited(1 << 20)) catch |err| {
+        std.debug.print("{s} unreadable ({s}); run `zig build test -Dupdate-golden`\n", .{ GOLDEN_PATH, @errorName(err) });
+        return err;
+    };
+    defer testing.allocator.free(want);
+    if (!std.mem.eql(u8, want, game.said.items)) {
+        try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = "golden.actual.txt", .data = game.said.items });
+        std.debug.print("the crossing's transcript differs from {s}; this run is in golden.actual.txt. Rewrite with -Dupdate-golden only for an intended change.\n", .{GOLDEN_PATH});
+        return error.TestUnexpectedResult;
+    }
 }

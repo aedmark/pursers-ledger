@@ -6,6 +6,7 @@ const std = @import("std");
 //
 //   zig build run                       the game in a window, reading scripts/ live
 //   zig build test                      compile the script and check its story
+//   zig build test -Dupdate-golden      rewrite golden.txt (an intended story change only)
 //   zig build -Dbundle                  an executable with the compiled script inside it
 //   zig build web                       zig-out/web/: the game for a browser
 pub fn build(b: *std.Build) void {
@@ -53,6 +54,9 @@ pub fn build(b: *std.Build) void {
         }),
     });
     tests.root_module.addImport("bespoke", bespoke);
+    const test_options = b.addOptions();
+    test_options.addOption(bool, "update_golden", b.option(bool, "update-golden", "Rewrite golden.txt from this run's crossing") orelse false);
+    tests.root_module.addOptions("test_options", test_options);
     tests.root_module.link_libc = true;
     tests.root_module.linkSystemLibrary("SDL2", .{});
     const run_tests = b.addRunArtifact(tests);
