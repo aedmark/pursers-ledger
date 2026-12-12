@@ -1,4 +1,4 @@
-//! Tests for bespoke_jam: the script compiles, and its simulation does what the story needs.
+//! Tests for The Purser's Ledger: the script compiles, and the crossing does what the story needs.
 //! `zig build test` runs these from the project root. Add a test for each puzzle you write.
 const std = @import("std");
 const bespoke = @import("bespoke");
@@ -22,8 +22,8 @@ const Game = struct {
         self.compiled = try bespoke.compiler.compile_source_with(testing.allocator, &self.world, &self.spatial, self.source, files.source());
         self.vm = try bespoke.host.init_vm(testing.allocator, &self.world, &self.spatial, &self.compiled);
         try bespoke.host.initialize_subsystems(&self.world, &self.compiled);
-        try bespoke.host.run_initial_statements(&self.world, &self.vm, &self.compiled);
-        try bespoke.host.place_cast(&self.spatial, &self.compiled);
+        // As every stock host does: top-level statements, the cast, then every routine.
+        _ = try bespoke.host.start_script(&self.world, &self.spatial, &self.vm, &self.compiled);
     }
 
     fn deinit(self: *Game) void {
@@ -34,9 +34,25 @@ const Game = struct {
         testing.allocator.free(self.source);
     }
 
-    /// Starts an actor's routine, placing the actor first if no scene lists it.
-    fn start(self: *Game, routine: []const u8, actor_name: []const u8) !void {
-        _ = try bespoke.host.start_routine(&self.world, &self.spatial, &self.vm, &self.compiled, routine, actor_name, 10);
+    fn entity(self: *const Game, name: []const u8) bespoke.EntityId {
+        return self.world.lookup_entity(name).?;
+    }
+
+    /// Fires a cue for Wren, as a click or a typed command would; it runs on the next tick.
+    fn act(self: *Game, cue: []const u8, target: []const u8) !void {
+        _ = try self.vm.fire_cue(&self.compiled, cue, self.entity("Wren"), self.entity(target), null);
+        try self.run(1);
+    }
+
+    /// Puts the stage in another room, as walking through its door would.
+    fn go(self: *Game, scene: []const u8) !void {
+        try self.vm.transition_to_scene(self.entity(scene));
+    }
+
+    /// Answers the open dialogue with option `index` (from 0) and lets it play on.
+    fn answer(self: *Game, index: usize) !void {
+        try testing.expect((try self.vm.choose(index)) != null);
+        try self.run(2);
     }
 
     fn run(self: *Game, ticks: usize) !void {
@@ -63,20 +79,73 @@ test "the script compiles" {
     try testing.expect(bespoke.compiler.check_source_with(testing.allocator, source, files.source()).is_valid);
 }
 
-test "the keeper intercepts the hero at the gallery, and the lit lamp brings the storm" {
+test "on the promenade Wren overhears the Countess and the Doctor, and the valve starts hissing" {
     var game: Game = undefined;
     try game.init();
     defer game.deinit();
-    try testing.expectEqualStrings("Tide", game.score());
+    try testing.expectEqualStrings("Cruise", game.score());
+    try game.run(96);
+    try testing.expect(game.holds("Heard", "Wren", "GraceSlip"));
+    try testing.expect(game.holds("Heard", "Wren", "CustomsWarning"));
+    // Tellwright worked in the engine gallery, out of Wren's sight.
+    try testing.expect(game.holds("Tampered", "Valve", null));
+    try testing.expect(!game.holds("Saw", "Wren", "Governors"));
+    try testing.expectEqualStrings("Alarm", game.score());
+    try game.run(20);
+    try testing.expect(!game.holds("Heard", "Wren", "Registry"));
+}
 
-    try game.start("Explore", "Hero");
-    try game.start("Tend", "Keeper");
-    try game.run(40);
-    try testing.expect(game.holds("Investigated", "Hero", "Gallery"));
-    try testing.expect(game.holds("Warned", "Hero", null));
-    try testing.expectEqualStrings("Storm", game.score());
+test "in the engine gallery Wren sees Tellwright at the valve and hears Lark plan her wedding" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try game.go("EngineGallery");
+    try game.run(130);
+    try testing.expect(game.holds("Saw", "Wren", "Governors"));
+    try testing.expect(game.holds("Saw", "Wren", "Valve"));
+    try testing.expect(game.holds("Heard", "Wren", "Registry"));
+    try testing.expect(!game.holds("Heard", "Wren", "GraceSlip"));
+}
 
-    // The lamp's light lasts 30 ticks; then the scene's own music returns.
-    try game.run(40);
-    try testing.expectEqualStrings("Tide", game.score());
+test "mending the valve stops the alarm and saves the landing" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try game.run(96);
+    try game.act("Uses", "Valve");
+    try testing.expect(!game.holds("Tampered", "Valve", null));
+    try testing.expect(game.holds("Mended", "Valve", null));
+    try testing.expect(game.holds("Saw", "Wren", "Filings"));
+    // A rule sees the facts as they stood at the end of the previous tick.
+    try game.run(1);
+    try testing.expectEqualStrings("Cruise", game.score());
+    try game.run(120);
+    try testing.expect(!game.holds("RoughLanding", "Cormorant", null));
+}
+
+test "an unmended valve brings a rough landing" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try game.run(210);
+    try testing.expect(game.holds("RoughLanding", "Cormorant", null));
+}
+
+test "the ledger counts only true entries" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    try game.run(246);
+    try testing.expect(game.holds("Docked", "Cormorant", null));
+    // Options run Sabotage, A false name, Smuggling, Elopement.
+    try game.answer(0); // Tellwright: Sabotage (true)
+    try game.answer(3); // Marrow: Elopement (false)
+    try game.answer(2); // Quint: Smuggling (true)
+    try game.answer(3); // Lark: Elopement (true)
+    try game.answer(0); // Hand over the ledger.
+    try testing.expect(game.holds("Signed", "Wren", null));
+    try testing.expect(game.holds("Correct", "Tellwright", null));
+    try testing.expect(!game.holds("Correct", "Marrow", null));
+    try testing.expect(game.holds("Correct", "Quint", null));
+    try testing.expect(game.holds("Correct", "Lark", null));
 }

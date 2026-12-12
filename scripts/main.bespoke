@@ -1,86 +1,108 @@
-# bespoke_jam: a BeSpoke starter game.
-# Edit this file, then run: zig build run
-# Headless, for a fixed tick count: zig build run -- --headless --ticks 80
+# The Purser's Ledger: a night crossing on the airship Cormorant (see DESIGN.md).
+# Wren, the purser, writes one ledger entry beside each passenger's name when the ship docks.
+# Run: zig build run        Headless: zig build run -- --headless --ticks 250
 
-scene Lighthouse:
-  cast: Hero, Keeper
-  props: Lamp, Logbook
-  marks: Door, Stair, Gallery
+scene Promenade: "Promenade Deck"
+  cast: Wren, Tellwright, Lark
+  props: Rail, Lifeboat, SpeakingTube
+  marks: PromDoor, PromAft, PromMid, PromRail, PromBow, TubeSpot
+  backdrop: PromenadeArt
 
-relation Investigated(who, place)
-relation Warned(who)
-relation LampLit(lamp)
+scene Saloon: "The Saloon"
+  cast: Marrow, Quint
+  props: Trunk, Ledger, SampleCase, MedicalCase, Chandelier
+  marks: SaloonFore, TrunkSide, Centre, Table, Desk, HatchFoot
+  backdrop: SaloonArt
 
+scene EngineGallery: "Engine Gallery"
+  cast: Fenwick
+  props: Valve, Boiler, Bunker
+  marks: LadderFoot, BunkerSide, Firebox, ValveStand
+  backdrop: EngineArt
+
+# The bridge is never on stage: the Captain speaks through the tubes until docking.
+scene Bridge: "The Bridge"
+  cast: Osgood
+  marks: Helm
+
+# Positions are art pixels on the 320x180 backdrops. Feet stay above row 126, where the
+# message log begins.
+room Promenade:
+  mark PromDoor at 23 96
+  mark PromAft at 70 106
+  mark PromMid at 120 112
+  mark PromRail at 172 100
+  mark PromBow at 226 108
+  mark TubeSpot at 288 104
+  prop Rail at 90 100
+  prop Lifeboat at 160 100
+  prop SpeakingTube at 288 104
+  start Wren at PromMid
+  start Tellwright at PromBow
+  start Lark at TubeSpot
+  exit PromDoor to Saloon at SaloonFore
+  walk area 4 90, 316 90, 316 122, 4 122
+
+room Saloon:
+  mark SaloonFore at 20 100
+  mark TrunkSide at 78 106
+  mark Centre at 160 114
+  mark Table at 136 104
+  mark Desk at 218 104
+  mark HatchFoot at 300 100
+  prop Trunk at 107 104
+  prop Ledger at 218 104
+  prop SampleCase at 140 120
+  prop MedicalCase at 182 120
+  prop Chandelier at 160 114
+  start Marrow at TrunkSide
+  start Quint at Centre
+  exit SaloonFore to Promenade at PromDoor
+  exit HatchFoot to EngineGallery at LadderFoot
+  walk area 4 96, 316 96, 316 122, 4 122
+
+room EngineGallery:
+  mark LadderFoot at 16 100
+  mark BunkerSide at 60 104
+  mark Firebox at 165 104
+  mark ValveStand at 258 106
+  prop Valve at 270 74
+  prop Boiler at 165 104
+  prop Bunker at 60 104
+  start Fenwick at Firebox
+  exit LadderFoot to Saloon at HatchFoot
+  walk area 4 94, 316 94, 316 122, 4 122
+
+room Bridge:
+  mark Helm at 160 110
+
+player Wren
+transition to scene Promenade
+
+name Wren: "Wren"
+name Osgood: "Captain Osgood"
+name Tellwright: "Mr Tellwright"
+name Marrow: "Countess Marrow"
+name Quint: "Dr Quint"
+name Lark: "Miss Lark"
+name Fenwick: "Fenwick"
+name SampleCase: "sample case"
+name MedicalCase: "medical case"
+name SpeakingTube: "speaking tube"
+
+# Facts the story keeps. Heard and Saw record what Wren witnessed, for the tests and the
+# State drawer; the ledger itself never checks them, since the deduction is the player's.
+relation Heard(who, what)
+relation Saw(who, what)
+relation Tampered(valve)
+relation Mended(valve)
+relation RoughLanding(ship)
+relation Docked(ship)
+relation Correct(passenger)
+relation Signed(who)
+entity Cormorant, GraceSlip, CustomsWarning, Governors, Registry, Spanner, Coronet, Glow, Filings
+
+include "scripts/art.bespoke"
 include "scripts/music.bespoke"
-
-agenda WarnOff:
-  actor Keeper
-  target Hero
-  priority 3
-  cooldown 60
-  requires Investigated(Hero, Gallery)
-  unless Warned(Hero)
-
-transition to scene Lighthouse
-
-routine Explore(Hero):
-  walk Hero to Stair
-  wait 4 ticks
-  walk Hero to Gallery
-  remember Investigated(Hero, Gallery)
-  wait 20 ticks
-  remember LampLit(Lamp) for 30 ticks
-
-routine Tend(Keeper):
-  loop:
-    walk Keeper to Door
-    wait 10 ticks
-    walk Keeper to Stair
-    wait 10 ticks
-
-on cue Intercepts(Keeper, Hero, WarnOff):
-  remember Warned(Hero)
-  say Keeper: "The gallery is no place for visitors."
-  choice "I only wanted to see the lamp.":
-    say Keeper: "Then look from the door."
-  choice "Who lit it last night?":
-    say Keeper: "Nobody you would believe."
-
-when LampLit(Lamp):
-  play score Storm
-
-when Lamp forgets LampLit:
-  stop score
-
-on cue LooksAt(Hero, Lamp):
-  if LampLit(Lamp):
-    say Hero: "The great Fresnel lens sweeps bright through the gale."
-  if not LampLit(Lamp):
-    say Hero: "The unlit oil lamp sits cold above the gallery."
-
-on cue Uses(Hero, Lamp):
-  if LampLit(Lamp):
-    say Hero: "The lamp is already ablaze."
-  if not LampLit(Lamp):
-    say Hero: "I trim the wick and strike a spark."
-    remember LampLit(Lamp) for 30 ticks
-
-on cue LooksAt(Hero, Logbook):
-  say Hero: "Tide tables and keeper's entries, inked in a hurried hand."
-
-on cue Uses(Hero, Logbook):
-  say Hero: "The last entry breaks off mid-sentence beside last night's tide."
-
-on cue Takes(Hero, Logbook):
-  say Hero: "The Keeper's log belongs on its stand."
-
-on cue LooksAt(Hero, Keeper):
-  say Hero: "Salt-crusted oilskin and an unblinking stare toward the rocks."
-
-on cue TalksTo(Hero, Keeper):
-  if Warned(Hero):
-    say Keeper: "Keep your hands off the gallery lamp."
-  if not Warned(Hero):
-    say Keeper: "Check the logbook if you must, then mind the stairs."
-
-image Title from "art/title.png"
+include "scripts/passengers.bespoke"
+include "scripts/ship.bespoke"

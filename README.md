@@ -1,13 +1,27 @@
-# bespoke_jam
+# The Purser's Ledger
 
-A narrative game built on the [BeSpoke Engine](https://github.com/aedmark/bespoke-engine).
+A night crossing on the steam airship *Cormorant*. You are Wren, the purser. Four passengers
+boarded at dusk, each with one secret; when the ship docks, you write one entry beside each
+name in the ledger. Built on the [BeSpoke Engine](https://github.com/aedmark/bespoke-engine)
+`v1.9.0`, for Phase 72 (an external jam game). `DESIGN.md` holds the scope; `FRICTION.md`
+logs what got in the way.
+
+## How to play
+
+Click a mark to walk; right-click (or the verb bar) picks WALK, LOOK, TALK, TAKE, or USE.
+Walk through a door to change rooms. Passengers keep their own clocks, and what you overhear
+depends on where you stand. `R` rewinds and the timeline bar scrubs: the ship rolls back, but
+what you learned stays with you. Number keys answer a dialogue. The ship docks after four
+minutes; after the ending, press Enter and type RESTART or UNDO.
 
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `scripts/main.bespoke` | The game: scenes, actors, routines, rules, dialogue, agendas, and music |
-| `art/` | Optional PNG art loaded from the project root (`image Title from "art/title.png"`); `include` paths also resolve from the project root (`include "scripts/rooms.bespoke"`) |
+| `scripts/main.bespoke` | Scenes, rooms, relations, the player, and the includes |
+| `scripts/art.bespoke`, `scripts/music.bespoke` | Images, sprites, click areas; the scores |
+| `scripts/passengers.bespoke`, `scripts/ship.bespoke` | Passenger routines and talk; the valve, docking, and the ledger |
+| `art/`, `tools/draw_art.py` | Every PNG, painted from code (`python3 tools/draw_art.py`, `--check` fails on drift) |
 | `src/main.zig` | The host: runs the script in a window, or headless |
 | `src/game_test.zig` | Tests that compile the script and check its simulation |
 | `src/web.zig`, `web/` | The browser version: the engine's WebAssembly runtime, a page, and a smoke check |
@@ -54,8 +68,12 @@ node web/smoke.js
 python3 -m http.server -d zig-out/web 8000
 ```
 
-In the browser, click a mark to walk, right-click to change the verb, and press a number to
-answer a dialogue. Typed commands are not available there yet.
+Pack the browser build into one HTML file for upload (the packer will not overwrite, so
+remove the old file first):
+
+```bash
+rm -f dist/index.html && python3 ../bespoke-engine-1.9.0/tools/pack_game_page.py zig-out/web dist/index.html
+```
 
 ## Requirements
 

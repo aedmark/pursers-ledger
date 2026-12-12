@@ -1,0 +1,173 @@
+# The four passengers and the stoker: where they go, what they say when Wren is in the room,
+# and what their things give away. Meetings speak only while their room is on stage
+# (`if Here(...)`), so where the player stands decides what the player hears.
+
+# Mr Tellwright: the saboteur. He visits the engine gallery and loosens the relief valve.
+routine TellwrightNight(Tellwright):
+  wait 25 ticks
+  walk Tellwright to Saloon at Table
+  wait 52 ticks
+  if Here(Saloon):
+    say Tellwright: "Back in a tick. Must see the engines. Professional curiosity!"
+  walk Tellwright to EngineGallery at BunkerSide
+  wait 2 ticks
+  if Here(EngineGallery):
+    remember Saw(Wren, Governors)
+    say Tellwright: "Just admiring the governors. Splendid workmanship."
+  wait 3 ticks
+  if Here(EngineGallery):
+    say Fenwick: "Passengers aren't allowed below, sir."
+  walk Tellwright to ValveStand
+  wait 2 ticks
+  remember Tampered(Valve)
+  remember Looks(Valve, ValveHiss)
+  if Here(EngineGallery):
+    remember Saw(Wren, Valve)
+    say Tellwright: "Clumsy of me. Leaned on the pipe. I'll leave you to it."
+  wait 2 ticks
+  walk Tellwright to Saloon at Table
+
+# Countess Marrow and Dr Quint meet on the promenade: a slip of the tongue gives each away.
+routine QuintNight(Quint):
+  wait 35 ticks
+  walk Quint to Promenade at PromRail
+  wait 30 ticks
+  walk Quint to Saloon at Centre
+
+routine MarrowNight(Marrow):
+  wait 38 ticks
+  walk Marrow to Promenade at PromBow
+  wait 4 ticks
+  if Here(Promenade):
+    remember Heard(Wren, GraceSlip)
+    say Quint to Marrow: "A fine night for a crossing, Your Grace."
+  wait 4 ticks
+  if Here(Promenade):
+    say Marrow: "Hush! Ilse Marrow, Doctor. Until Port Sable I am Ilse Marrow."
+  wait 4 ticks
+  if Here(Promenade):
+    remember Heard(Wren, CustomsWarning)
+    say Marrow: "And keep that case of yours from the customs men. It hums."
+  wait 4 ticks
+  if Here(Promenade):
+    say Quint: "Aether crystals sing in the cold. Nothing to be done about it."
+  wait 10 ticks
+  walk Marrow to Saloon at TrunkSide
+
+# Miss Lark: the red herring. She slips below to the engines, which looks bad, to plan a
+# wedding with the stoker.
+routine LarkNight(Lark):
+  wait 104 ticks
+  if Here(Promenade):
+    say Lark: "Excuse me, Purser. Just stretching my legs."
+  walk Lark to EngineGallery at BunkerSide
+  wait 3 ticks
+  if Here(EngineGallery):
+    remember Heard(Wren, Registry)
+    say Lark: "Fen! Two more nights and we're at the registry in Port Sable."
+  wait 4 ticks
+  if Here(EngineGallery):
+    say Fenwick: "Hush, Juniper. Your father would have my hide for a boiler rag."
+  wait 4 ticks
+  if Here(EngineGallery):
+    say Lark: "Father thinks I'm crossing to buy a balloon."
+  wait 4 ticks
+  if Here(EngineGallery):
+    say Fenwick: "Then we'll buy one after. For the honeymoon."
+  wait 12 ticks
+  walk Lark to Promenade at TubeSpot
+
+respond Tellwright:
+  LooksAt: Wren: "Mr Tellwright. Clockwork salesman, loud waistcoat, and soot on his cuffs."
+respond Marrow:
+  LooksAt: Wren: "Countess Marrow. Pearls, lace, and the posture of someone used to being bowed to."
+respond Quint:
+  LooksAt: Wren: "Dr Quint. A physician's coat and a tired, careful face."
+respond Lark:
+  LooksAt: Wren: "Miss Lark. Flying goggles, oil on her cuffs, and a ring on a chain round her neck."
+respond Fenwick:
+  LooksAt: Wren: "Fenwick the stoker, black to the elbows and proud of it."
+respond Wren:
+  LooksAt: Wren: "Purser's coat, purser's cap, and a ledger to fill by Port Sable."
+
+dialogue TalkTellwright:
+  speaker Tellwright
+  say "Purser! Care for a clockwork lark? Winds for an hour, sings for ten minutes."
+  choice "What did you do before you sold toys?":
+    say "Engineer, for the Gilded Comet Company. They'd be glad to see this old tub fail, between you and me."
+  choice "Why the soot on your cuffs?":
+    say "Coal smoke gets everywhere on these ships. Shocking."
+  choice "Good night, sir.":
+    say "Good night!"
+
+dialogue TalkMarrow:
+  speaker Marrow
+  say "Purser. Is there no warmer cabin on this vessel?"
+  choice "Where do you hail from, Countess?":
+    say "Marrowgate. A small estate. You will not have heard of it."
+  choice "May I see your papers again?":
+    say "Ilse Marrow, Countess, of Marrowgate. Do not make me repeat it."
+  choice "I'll see to the heating.":
+    say "See that you do."
+
+dialogue TalkQuint:
+  speaker Quint
+  say "Purser. Anyone airsick? I have tonics for every stomach."
+  choice "What's in your case, Doctor?":
+    say "Tinctures. Bandages. Nothing a customs man would care about."
+  choice "Do you know the Countess?":
+    say "We met at the gangway. Charming woman."
+  choice "Thank you, Doctor.":
+    say "Sleep well."
+
+dialogue TalkLark:
+  speaker Lark
+  say "Purser! Isn't it glorious up here? I'm going to be an aeronaut."
+  choice "What takes you to Port Sable?":
+    say "Buying a balloon! Father's paying. Well, Father thinks he's paying for a balloon."
+  choice "That's a fine ring.":
+    say "Oh! It's my grandmother's. Yes. My grandmother's."
+  choice "Mind the rail.":
+    say "I always do."
+
+on cue TalksTo(Wren, Tellwright):
+  talk TalkTellwright
+
+on cue TalksTo(Wren, Marrow):
+  talk TalkMarrow
+
+on cue TalksTo(Wren, Quint):
+  talk TalkQuint
+
+on cue TalksTo(Wren, Lark):
+  talk TalkLark
+
+# Fenwick never leaves the firebox. Branches that change nothing, so their order is free.
+on cue TalksTo(Wren, Fenwick):
+  if Tampered(Valve):
+    say Fenwick: "That hiss isn't mine, Purser. The relief valve's been got at, and I can't leave the fire. Turn her down by hand."
+  if not Tampered(Valve):
+    if Mended(Valve):
+      say Fenwick: "Good work on the valve. Somebody wanted us down hard tonight."
+    if not Mended(Valve):
+      say Fenwick: "She runs sweet tonight, Purser. Mind the ladder."
+
+# The passengers' things.
+on cue LooksAt(Wren, SampleCase):
+  remember Saw(Wren, Spanner)
+  say Wren: "Mr Tellwright's samples. Clockwork larks, a brass beetle, and a spanner as long as my forearm. No toy needs a spanner that size."
+
+on cue LooksAt(Wren, MedicalCase):
+  remember Saw(Wren, Glow)
+  say Wren: "Dr Quint's case. It hums, and a green light leaks along the seam. Tinctures don't glow."
+
+on cue LooksAt(Wren, Trunk):
+  remember Saw(Wren, Coronet)
+  say Wren: "The Countess's trunk. The labels say I. Marrow, Marrowgate, but the lock plate bears a coronet and the letters V. D."
+
+respond SampleCase:
+  Opens, Takes: Wren: "Not mine to carry off. Looking is part of the job; taking isn't."
+respond MedicalCase:
+  Opens, Takes: Wren: "It's locked, and humming. I'd rather not."
+respond Trunk:
+  Opens, Takes: Wren: "Strapped and locked. The labels are enough."

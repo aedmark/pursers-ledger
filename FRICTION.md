@@ -9,13 +9,23 @@ Each entry: what happened, how it was seen, and whether it is still open. These 
 | F2 | 2026-12-11 | Starter build | `zig build test` caches its run: `scripts/` and `art/` are read at run time but are not build inputs, so a broken script or a missing PNG still reports success. Seen by appending a junk line to `scripts/music.bespoke` (`run test cached`, exit 0). Worked around here with `run_tests.has_side_effects = true` in `build.zig`; the engine's `src/scaffold/build.zig.tmpl` still has it on `main`. `zig build web` does rerun its package step. | Worked around locally |
 | F3 | 2026-12-11 | Starter host | The headless run prints "REWINDING TO TICK 2" then "Rewound Simulation Clock Restored: Tick 3". | Open, not yet checked whether this is intended |
 | F4 | 2026-12-11 | Starter layout | `pack_game_page.py` writes `dist/index.html`, which the generated `.gitignore` does not ignore. | Worked around locally |
+| F5 | 2026-12-11 | Starter docs | The generated README says typed commands are not available in the browser, but the generated `src/web.zig` turns the command bar on (`.command_bar = true`), and it works. | Fixed in this README |
+| F6 | 2026-12-11 | Language | `if Correct(A) and Correct(B):` fails with `expected ':', found 'and'`. `when` rules, `where` guards, and choice guards take `and`; an `if` takes one condition. The guide's "Conditions may use not, and, and or" sits under choices, so the gap is easy to miss. Nested the ifs. | Open |
+| F7 | 2026-12-11 | Language | `when Valve forgets Tampered:` answers only expiry, not an explicit `forget`; the alarm music never stopped after mending. The spec says so ("an expiry rule"), but the word reads as any forgetting and `bespoke check` gives no hint. The generated starter uses `forgets` on a timed fact, which teaches the pattern. Moved `stop score` into the handler that forgets. | Worked around locally |
+| F8 | 2026-12-11 | Packing | `pack_game_page.py` refuses to overwrite its own earlier output ("refusing to overwrite dist/index.html"), so every rebuild needs an `rm` first. | Open |
+| F9 | 2026-12-11 | Browser page | The stage HUD says `[-]/[+] speed`, but the generated page ignores both keys (pressed and dispatched in Chrome; the clock stayed at 1.0 s). Waiting out a four-minute crossing while testing hurts. | Open |
+| F10 | 2026-12-11 | Browser page | After `game over` the graphic page shows the ending text and nothing else: no RESTART, RESTORE, or UNDO prompt, and the clock keeps counting. A player must know to press Enter and type RESTART. | Open |
+| F11 | 2026-12-11 | Guide | Learning `if` / `if not` from the Lamplighter proof, which orders branches so a mutating branch comes last, led to the same ordering trick here; the spec has `else:` (D-271), which removes the trap. The reference proof predates `else`. | Switched to `else` |
 
 ## Checked and working
 
 - `include "scripts/music.bespoke"` from `scripts/main.bespoke`, and `image Title from "art/title.png"`: `bespoke check`, `zig build test`, headless run, `zig build web`, and `web/smoke.js` pass. The web build compiles the package on the host, so includes and PNGs reach the browser.
 - `python3 ../bespoke-engine-1.9.0/tools/pack_game_page.py zig-out/web dist/index.html` gives one 875 KB HTML file for the starter.
 
+- The game, The Purser's Ledger: three rooms, seven people drawn from code, four passengers on their own clocks, a timed sabotage, and a ledger of chained `dialogue` blocks. `zig build test` (6 story tests, one broken on purpose and seen to fail), a headless run of the whole crossing, `zig build web`, `web/smoke.js`, and the packed page (1,032,057 bytes) all pass. Played in Chrome from boarding to the perfect ending: TALK by click walks Wren over and opens the dialogue, doors change rooms, LOOK and USE answer, the valve hisses and mends, the ship docks, and the ledger counts four of four. No console errors.
+
 ## Not yet tried
 
 - BeSpoke Studio opening and saving this folder from disk (needs a folder picker by hand).
-- A real game: the starter is still the generated lighthouse scene.
+- Sound in the browser (the page starts muted; not listened to).
+- The desktop window (`zig build run` without `--headless`).

@@ -1,0 +1,67 @@
+# Art: every PNG is painted by tools/draw_art.py into art/. Paths are from the project root.
+
+image PromenadeArt from "art/promenade.png"
+image SaloonArt from "art/saloon.png"
+image EngineArt from "art/engine_gallery.png"
+image WrenSheet from "art/wren.png" frames 12x24
+image OsgoodSheet from "art/osgood.png" frames 12x24
+image TellwrightSheet from "art/tellwright.png" frames 12x24
+image MarrowSheet from "art/marrow.png" frames 12x24
+image QuintSheet from "art/quint.png" frames 12x24
+image LarkSheet from "art/lark.png" frames 12x24
+image FenwickSheet from "art/fenwick.png" frames 12x24
+image ValveSheet from "art/valve.png" frames 16x24
+image MedicalSheet from "art/medical_case.png" frames 14x10
+image SampleArt from "art/sample_case.png"
+
+# Each sheet: 0 and 1 face the viewer (1 bobs), 2 and 3 step right; left is the mirror.
+sprite Wren: WrenSheet
+  idle: 0 for 40, 1 for 20
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+sprite Osgood: OsgoodSheet
+  idle: 0 for 40, 1 for 20
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+sprite Tellwright: TellwrightSheet
+  idle: 0 for 40, 1 for 20
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+sprite Marrow: MarrowSheet
+  idle: 0 for 50, 1 for 30
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+sprite Quint: QuintSheet
+  idle: 0 for 40, 1 for 20
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+sprite Lark: LarkSheet
+  idle: 0 for 30, 1 for 30
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+sprite Fenwick: FenwickSheet
+  idle: 0 for 40, 1 for 20
+  walk right: 2 for 8, 3 for 8
+  walk left: mirror walk right
+
+# The valve hisses while it is tampered with; the script picks the look.
+look ValveQuiet: ValveSheet
+  idle: 0
+look ValveHiss: ValveSheet
+  idle: 1 for 6, 2 for 6
+sprite Valve: ValveQuiet
+
+look CaseHum: MedicalSheet
+  idle: 0 for 30, 1 for 30
+sprite MedicalCase: CaseHum
+sprite SampleCase: SampleArt
+
+# What a click reaches on things painted into the backdrops (x y width height).
+area Rail: 0 66 300 14
+area Lifeboat: 128 44 64 20
+area SpeakingTube: 290 24 14 72
+area Trunk: 92 76 30 18
+area Ledger: 196 68 44 12
+area Chandelier: 144 6 32 14
+area Boiler: 120 20 90 70
+area Bunker: 34 52 50 38

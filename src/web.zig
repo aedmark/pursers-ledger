@@ -5,6 +5,6 @@ const bespoke = @import("bespoke");
 comptime {
     bespoke.wasm.export_runtime(&[_]bespoke.wasm.Deck{
         // The typed-command bar (D-057, P34-04): Enter, then type a line such as "take the key".
-        bespoke.wasm.script_deck_with("bespoke_jam", @embedFile("game_package"), .{ .command_bar = true }),
+        bespoke.wasm.script_deck_with("The Purser's Ledger", @embedFile("game_package"), .{ .command_bar = true }),
     });
 }
