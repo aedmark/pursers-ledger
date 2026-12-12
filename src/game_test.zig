@@ -66,6 +66,13 @@ const Game = struct {
         return self.world.find_first(subj, rel, obj) != null;
     }
 
+    /// The room an actor stands in. The engine's supported API has no call for this, so it reads
+    /// the spatial graph, which docs/API.md lists as internal (FRICTION.md F12).
+    fn room_of(self: *const Game, actor: bespoke.EntityId) ?bespoke.EntityId {
+        const wp = self.spatial.get_current_waypoint(actor) orelse return null;
+        return (self.spatial.graph.get_waypoint(wp) orelse return null).room;
+    }
+
     fn score(self: *const Game) []const u8 {
         const id = bespoke.display.current_score_entity(&self.world, self.vm.current_scene) orelse return "";
         return self.world.get_entity_name(id) orelse "";
@@ -84,14 +91,14 @@ test "on the promenade Wren overhears the Countess and the Doctor, and the valve
     try game.init();
     defer game.deinit();
     try testing.expectEqualStrings("Cruise", game.score());
-    try game.run(96);
+    try game.run(210);
     try testing.expect(game.holds("Heard", "Wren", "GraceSlip"));
     try testing.expect(game.holds("Heard", "Wren", "CustomsWarning"));
     // Tellwright worked in the engine gallery, out of Wren's sight.
     try testing.expect(game.holds("Tampered", "Valve", null));
     try testing.expect(!game.holds("Saw", "Wren", "Governors"));
     try testing.expectEqualStrings("Alarm", game.score());
-    try game.run(20);
+    try game.run(120);
     try testing.expect(!game.holds("Heard", "Wren", "Registry"));
 }
 
@@ -100,7 +107,7 @@ test "in the engine gallery Wren sees Tellwright at the valve and hears Lark pla
     try game.init();
     defer game.deinit();
     try game.go("EngineGallery");
-    try game.run(130);
+    try game.run(320);
     try testing.expect(game.holds("Saw", "Wren", "Governors"));
     try testing.expect(game.holds("Saw", "Wren", "Valve"));
     try testing.expect(game.holds("Heard", "Wren", "Registry"));
@@ -111,7 +118,7 @@ test "mending the valve stops the alarm and saves the landing" {
     var game: Game = undefined;
     try game.init();
     defer game.deinit();
-    try game.run(96);
+    try game.run(210);
     try game.act("Uses", "Valve");
     try testing.expect(!game.holds("Tampered", "Valve", null));
     try testing.expect(game.holds("Mended", "Valve", null));
@@ -119,7 +126,7 @@ test "mending the valve stops the alarm and saves the landing" {
     // A rule sees the facts as they stood at the end of the previous tick.
     try game.run(1);
     try testing.expectEqualStrings("Cruise", game.score());
-    try game.run(120);
+    try game.run(240);
     try testing.expect(!game.holds("RoughLanding", "Cormorant", null));
 }
 
@@ -127,15 +134,32 @@ test "an unmended valve brings a rough landing" {
     var game: Game = undefined;
     try game.init();
     defer game.deinit();
-    try game.run(210);
+    try game.run(430);
     try testing.expect(game.holds("RoughLanding", "Cormorant", null));
+}
+
+test "passengers walk to the door before they leave a room" {
+    var game: Game = undefined;
+    try game.init();
+    defer game.deinit();
+    // Tellwright waits 50 ticks at the bow, then walks aft to the promenade door before he is
+    // set down at the saloon door. A cross-room walk with no door walk first changes his room
+    // on the next tick, which is the vanishing this test guards against.
+    const tellwright = game.entity("Tellwright");
+    try game.run(51);
+    for (0..3) |_| {
+        try game.run(1);
+        try testing.expectEqual(game.entity("Promenade"), game.room_of(tellwright).?);
+    }
+    try game.run(30);
+    try testing.expectEqual(game.entity("Saloon"), game.room_of(tellwright).?);
 }
 
 test "the ledger counts only true entries" {
     var game: Game = undefined;
     try game.init();
     defer game.deinit();
-    try game.run(246);
+    try game.run(495);
     try testing.expect(game.holds("Docked", "Cormorant", null));
     // Options run Sabotage, A false name, Smuggling, Elopement.
     try game.answer(0); // Tellwright: Sabotage (true)

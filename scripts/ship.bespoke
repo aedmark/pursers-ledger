@@ -1,27 +1,28 @@
 # The ship: the Captain's voice down the tubes, the relief valve, docking, and the ledger.
 
-# The voyage runs on the Captain's clock: four minutes at one tick a second, docking at 240.
+# The voyage runs on the Captain's clock: eight minutes at one tick a second, docking at 480.
 routine Voyage(Osgood):
   wait 2 ticks
   say Osgood: "Cast off, and up we go. Four passengers aboard, Purser; ledger at Port Sable, as ever. And keep your eyes open. The Gilded Comet boys would love to see us fail."
-  wait 58 ticks
+  wait 118 ticks
   say Osgood: "Fair wind. Port Sable by the fourth bell."
-  wait 60 ticks
+  wait 120 ticks
   say Osgood: "Halfway across. All quiet below, Purser?"
-  wait 80 ticks
+  wait 180 ticks
   if Tampered(Valve):
     remember RoughLanding(Cormorant)
     shake screen for 6 ticks strength 4
     say Osgood: "Pressure's gone in the aft cells! Hold on to something!"
   if not Tampered(Valve):
     say Osgood: "Port Sable lights ahead."
-  wait 30 ticks
+  wait 50 ticks
   say Osgood: "Docking in ten. Purser, bring the ledger to the saloon."
   wait 10 ticks
   remember Docked(Cormorant)
-  walk Osgood to Saloon at Desk
+  # The Captain comes down from the bridge through the saloon door, as everyone else does.
   transition to scene Saloon at Centre
-  wait 1 ticks
+  walk Osgood to Saloon at SaloonFore
+  walk Osgood to Desk
   talk LedgerTellwright
 
 when Tampered(Valve):

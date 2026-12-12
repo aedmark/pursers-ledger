@@ -17,7 +17,7 @@ what you learned stays in your head.
 | Passenger | Secret (the true ledger entry) | How the player can learn it |
 | --- | --- | --- |
 | Mr Ambrose Tellwright, clockwork salesman | Sabotage | His sample case holds a spanner too big for clockwork birds; he visits the Engine Gallery mid-crossing and the relief valve is loosened after he leaves |
-| Countess Ilse Marrow | A false name | Her handkerchief's monogram does not match her name; Dr Quint calls her "Your Grace" when they meet on the Promenade |
+| Countess Ilse Marrow | A false name | Her trunk's lock plate bears a coronet and initials that do not match her name; Dr Quint calls her "Your Grace" when they meet on the Promenade |
 | Dr Pell Quint, ship's guest physician | Smuggling | Their medical case hums and glows; the Countess warns them to keep it from the customs men |
 | Miss Juniper Lark, aeronaut | Elopement (the harmless one) | She sneaks to the Engine Gallery, which looks like sabotage, to meet Fenwick the stoker and plan the registry at Port Sable |
 
@@ -25,10 +25,10 @@ Every passenger looks suspicious once; only the evidence separates them.
 
 ## Shape
 
-- **Clock:** realtime, one tick a second. The ship docks at tick 240 (four minutes).
+- **Clock:** realtime, one tick a second. The ship docks at tick 480 (eight minutes). The Promenade meeting comes at about 1:36, the sabotage at about 3:10, and Lark's meeting at about 4:30.
 - **Rooms (3):** Promenade Deck, Saloon, Engine Gallery, joined by exit marks.
 - **People (7):** Wren (player), Captain Osgood, the four passengers, Fenwick the stoker.
-- **Meetings:** passenger routines walk them between rooms at fixed ticks. A meeting's lines are
+- **Meetings:** passenger routines walk them between rooms at fixed ticks, always to a door first and in through the matching door, so nobody vanishes mid-room. A meeting's lines are
   said only when the player is in that room (`if Here(...)`), so where you stand decides what
   you hear.
 - **Tension:** Tellwright loosens the relief valve. A hiss starts; mending it (USE the valve)

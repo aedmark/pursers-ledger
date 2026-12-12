@@ -11,7 +11,7 @@ logs what got in the way.
 Click a mark to walk; right-click (or the verb bar) picks WALK, LOOK, TALK, TAKE, or USE.
 Walk through a door to change rooms. Passengers keep their own clocks, and what you overhear
 depends on where you stand. `R` rewinds and the timeline bar scrubs: the ship rolls back, but
-what you learned stays with you. Number keys answer a dialogue. The ship docks after four
+what you learned stays with you. Number keys answer a dialogue. The ship docks after eight
 minutes; after the ending, press Enter and type RESTART or UNDO.
 
 ## Layout

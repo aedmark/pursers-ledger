@@ -1,6 +1,6 @@
 # The Purser's Ledger: a night crossing on the airship Cormorant (see DESIGN.md).
 # Wren, the purser, writes one ledger entry beside each passenger's name when the ship docks.
-# Run: zig build run        Headless: zig build run -- --headless --ticks 250
+# Run: zig build run        Headless: zig build run -- --headless --ticks 500
 
 scene Promenade: "Promenade Deck"
   cast: Wren, Tellwright, Lark

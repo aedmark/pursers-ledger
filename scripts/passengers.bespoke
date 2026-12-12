@@ -2,80 +2,125 @@
 # and what their things give away. Meetings speak only while their room is on stage
 # (`if Here(...)`), so where the player stands decides what the player hears.
 
+# Nobody vanishes: a passenger walks to the door, is set down at the matching door of the next
+# room (`walk X to Room at Mark` with no walkway between rooms, D-218), and walks in from there.
+# The crossing runs eight minutes at one tick a second, so the first meeting comes after about
+# a minute and a half and the sabotage after about three.
+
+# Passengers stroll a little slower than the standard 10, and pause two ticks at each door, so a
+# player sees them reach it before they go through (the page draws a tick behind).
+speed Tellwright 7
+speed Marrow 6
+speed Quint 7
+speed Lark 8
+
 # Mr Tellwright: the saboteur. He visits the engine gallery and loosens the relief valve.
 routine TellwrightNight(Tellwright):
-  wait 25 ticks
-  walk Tellwright to Saloon at Table
-  wait 52 ticks
+  wait 50 ticks
+  walk Tellwright to PromDoor
+  wait 2 ticks
+  walk Tellwright to Saloon at SaloonFore
+  walk Tellwright to Table
+  wait 110 ticks
   if Here(Saloon):
     say Tellwright: "Back in a tick. Must see the engines. Professional curiosity!"
-  walk Tellwright to EngineGallery at BunkerSide
+  walk Tellwright to HatchFoot
+  wait 2 ticks
+  walk Tellwright to EngineGallery at LadderFoot
+  walk Tellwright to BunkerSide
   wait 2 ticks
   if Here(EngineGallery):
     remember Saw(Wren, Governors)
     say Tellwright: "Just admiring the governors. Splendid workmanship."
-  wait 3 ticks
+  wait 4 ticks
   if Here(EngineGallery):
     say Fenwick: "Passengers aren't allowed below, sir."
   walk Tellwright to ValveStand
-  wait 2 ticks
+  wait 3 ticks
   remember Tampered(Valve)
   remember Looks(Valve, ValveHiss)
   if Here(EngineGallery):
     remember Saw(Wren, Valve)
     say Tellwright: "Clumsy of me. Leaned on the pipe. I'll leave you to it."
+  wait 3 ticks
+  walk Tellwright to LadderFoot
   wait 2 ticks
-  walk Tellwright to Saloon at Table
+  walk Tellwright to Saloon at HatchFoot
+  walk Tellwright to Table
 
 # Countess Marrow and Dr Quint meet on the promenade: a slip of the tongue gives each away.
 routine QuintNight(Quint):
-  wait 35 ticks
-  walk Quint to Promenade at PromRail
-  wait 30 ticks
-  walk Quint to Saloon at Centre
+  wait 72 ticks
+  walk Quint to SaloonFore
+  wait 2 ticks
+  walk Quint to Promenade at PromDoor
+  walk Quint to PromRail
+  wait 70 ticks
+  walk Quint to PromDoor
+  wait 2 ticks
+  walk Quint to Saloon at SaloonFore
+  walk Quint to Centre
 
 routine MarrowNight(Marrow):
-  wait 38 ticks
-  walk Marrow to Promenade at PromBow
-  wait 4 ticks
+  wait 80 ticks
+  walk Marrow to SaloonFore
+  wait 2 ticks
+  walk Marrow to Promenade at PromDoor
+  walk Marrow to PromBow
+  wait 6 ticks
   if Here(Promenade):
     remember Heard(Wren, GraceSlip)
     say Quint to Marrow: "A fine night for a crossing, Your Grace."
-  wait 4 ticks
+  wait 6 ticks
   if Here(Promenade):
     say Marrow: "Hush! Ilse Marrow, Doctor. Until Port Sable I am Ilse Marrow."
-  wait 4 ticks
+  wait 6 ticks
   if Here(Promenade):
     remember Heard(Wren, CustomsWarning)
     say Marrow: "And keep that case of yours from the customs men. It hums."
-  wait 4 ticks
+  wait 6 ticks
   if Here(Promenade):
     say Quint: "Aether crystals sing in the cold. Nothing to be done about it."
-  wait 10 ticks
-  walk Marrow to Saloon at TrunkSide
+  wait 20 ticks
+  walk Marrow to PromDoor
+  wait 2 ticks
+  walk Marrow to Saloon at SaloonFore
+  walk Marrow to TrunkSide
 
-# Miss Lark: the red herring. She slips below to the engines, which looks bad, to plan a
-# wedding with the stoker.
+# Miss Lark: the red herring. She slips below to the engines through the saloon, which looks
+# bad, to plan a wedding with the stoker.
 routine LarkNight(Lark):
-  wait 104 ticks
+  wait 250 ticks
   if Here(Promenade):
     say Lark: "Excuse me, Purser. Just stretching my legs."
-  walk Lark to EngineGallery at BunkerSide
-  wait 3 ticks
+  walk Lark to PromDoor
+  wait 2 ticks
+  walk Lark to Saloon at SaloonFore
+  walk Lark to HatchFoot
+  wait 2 ticks
+  walk Lark to EngineGallery at LadderFoot
+  walk Lark to BunkerSide
+  wait 4 ticks
   if Here(EngineGallery):
     remember Heard(Wren, Registry)
     say Lark: "Fen! Two more nights and we're at the registry in Port Sable."
-  wait 4 ticks
+  wait 6 ticks
   if Here(EngineGallery):
     say Fenwick: "Hush, Juniper. Your father would have my hide for a boiler rag."
-  wait 4 ticks
+  wait 6 ticks
   if Here(EngineGallery):
     say Lark: "Father thinks I'm crossing to buy a balloon."
-  wait 4 ticks
+  wait 6 ticks
   if Here(EngineGallery):
     say Fenwick: "Then we'll buy one after. For the honeymoon."
-  wait 12 ticks
-  walk Lark to Promenade at TubeSpot
+  wait 20 ticks
+  walk Lark to LadderFoot
+  wait 2 ticks
+  walk Lark to Saloon at HatchFoot
+  walk Lark to SaloonFore
+  wait 2 ticks
+  walk Lark to Promenade at PromDoor
+  walk Lark to TubeSpot
 
 respond Tellwright:
   LooksAt: Wren: "Mr Tellwright. Clockwork salesman, loud waistcoat, and soot on his cuffs."
