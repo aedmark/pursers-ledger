@@ -1,6 +1,6 @@
 # The Purser's Ledger
 
-A jam-scale mystery on the night airship *Cormorant*, built with BeSpoke `v1.10.0` as an outside
+A jam-scale mystery on the night airship *Cormorant*, built with BeSpoke `v1.11.0` as an outside
 user (Phase 72 of the BeSpoke roadmap). One crossing, four passengers, four secrets, one ledger.
 
 ## Pitch

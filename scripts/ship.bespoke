@@ -135,7 +135,7 @@ when Signed(Wren):
   say Osgood: "{count Correct(_)} of four entries stand, Purser."
   if RoughLanding(Cormorant):
     say Osgood: "And we came down on our keel, no thanks to whoever got at that valve."
-  # An `if` takes one fact (through 1.10.0) (no `and`), so the four checks nest.
+  # An `if` takes one fact (no `and`, through 1.11.0), so the four checks nest.
   if Correct(Tellwright):
     if Correct(Marrow):
       if Correct(Quint):

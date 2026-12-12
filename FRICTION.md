@@ -1,6 +1,6 @@
 # Friction log (BeSpoke Phase 72)
 
-Authoring problems met while building this game as an outside user of BeSpoke `v1.9.0`, then `v1.10.0`.
+Authoring problems met while building this game as an outside user of BeSpoke `v1.9.0`, then `v1.10.0` and `v1.11.0`.
 Each entry: what happened, how it was seen, and whether it is still open. These feed P72-03.
 
 | # | Date | Area | What happened | Status |
