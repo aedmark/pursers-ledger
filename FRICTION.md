@@ -19,6 +19,8 @@ Each entry: what happened, how it was seen, and whether it is still open. These 
 
 ## Checked and working
 
+- Publishing: the generated CI already fetches the engine at the pinned tag and rewrites the local `.path`, so the repository builds on GitHub with no change. Adding Pages took one packing step and a deploy job (`.github/workflows/build.yml`); the template could offer that job.
+
 - `include "scripts/music.bespoke"` from `scripts/main.bespoke`, and `image Title from "art/title.png"`: `bespoke check`, `zig build test`, headless run, `zig build web`, and `web/smoke.js` pass. The web build compiles the package on the host, so includes and PNGs reach the browser.
 - `python3 ../bespoke-engine-1.9.0/tools/pack_game_page.py zig-out/web dist/index.html` gives one 875 KB HTML file for the starter.
 
